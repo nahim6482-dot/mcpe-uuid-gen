@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Bedrock UUID Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter & JetBrains Mono for code/UUIDs -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        mc: {
+                            green: '#3C8527',
+                            greenHover: '#2E691D',
+                            dark: '#1E1E1F',
+                            card: '#2A2A2C',
+                            border: '#3F3F46',
+                            accent: '#52A535'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for code preview */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-mc-green selection:text-white">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2 bg-mc-green text-white px-4 py-3 rounded-xl shadow-lg border border-emerald-500/30 font-medium text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Header -->
+    <header class="border-b border-zinc-800 bg-zinc-900/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <!-- Simple inline SVG cube icon representing Minecraft -->
+                <div class="w-10 h-10 rounded-xl bg-mc-green/20 border border-mc-green/50 flex items-center justify-center text-mc-accent shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Bedrock UUID Generator</h1>
+                    <p class="text-xs sm:text-sm text-zinc-400">Create unique UUID v4 pairs & <code class="text-mc-accent bg-zinc-800 px-1.5 py-0.5 rounded">manifest.json</code> files</p>
+                </div>
+            </div>
+            <button id="btn-generate-all" class="w-full sm:w-auto px-5 py-2.5 bg-mc-green hover:bg-mc-greenHover active:scale-[0.98] text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Regenerate All UUIDs
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        
+        <!-- Left Column: Controls & Quick UUIDs -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Quick UUID Pair Card -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h2 class="text-base font-semibold text-white mb-1">Active UUIDs</h2>
+                <p class="text-xs text-zinc-400 mb-5">Minecraft Bedrock requires different UUIDs for the header and each module.</p>
+                
+                <div class="space-y-4">
+                    <!-- Header UUID -->
+                    <div>
+                        <label for="header-uuid" class="block text-xs font-medium text-zinc-300 mb-1.5">Header UUID</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="header-uuid" readonly class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-emerald-400 focus:outline-none focus:border-mc-green transition-colors">
+                            <button onclick="copyField('header-uuid', 'Header UUID copied!')" title="Copy Header UUID" class="p-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-200 transition-colors shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                            <button onclick="regenerateSingle('header')" title="Regenerate Header UUID" class="p-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-200 transition-colors shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Module UUID -->
+                    <div>
+                        <label for="module-uuid" class="block text-xs font-medium text-zinc-300 mb-1.5">Module UUID</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="module-uuid" readonly class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-sky-400 focus:outline-none focus:border-mc-green transition-colors">
+                            <button onclick="copyField('module-uuid', 'Module UUID copied!')" title="Copy Module UUID" class="p-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-200 transition-colors shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                            <button onclick="regenerateSingle('module')" title="Regenerate Module UUID" class="p-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-200 transition-colors shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manifest Details Form -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h2 class="text-base font-semibold text-white mb-4">Pack Metadata</h2>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="pack-type" class="block text-xs font-medium text-zinc-300 mb-1.5">Pack Type</label>
+                            <select id="pack-type" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-mc-green transition-colors">
+                                <option value="data">Behavior Pack (data)</option>
+                                <option value="resources">Resource Pack (resources)</option>
+                                <option value="script">Script Pack (script)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="min-version" class="block text-xs font-medium text-zinc-300 mb-1.5">Min Engine Version</label>
+                            <input type="text" id="min-version" value="1.21.0" placeholder="1.21.0" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-mc-green transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="pack-name" class="block text-xs font-medium text-zinc-300 mb-1.5">Pack Name</label>
+                        <input type="text" id="pack-name" value="My Custom Add-on" placeholder="Enter pack name" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-mc-green transition-colors">
+                    </div>
+
+                    <div>
+                        <label for="pack-desc" class="block text-xs font-medium text-zinc-300 mb-1.5">Description</label>
+                        <input type="text" id="pack-desc" value="A cool Minecraft Bedrock Edition add-on." placeholder="Enter pack description" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-mc-green transition-colors">
+                    </div>
+
+                    <div>
+                        <label for="pack-version" class="block text-xs font-medium text-zinc-300 mb-1.5">Pack Version</label>
+                        <input type="text" id="pack-version" value="1.0.0" placeholder="1.0.0" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-mc-green transition-colors">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column: Live manifest.json Preview & Bulk Generator -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- manifest.json Preview Card -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-mc-accent"></span>
+                        <h2 class="text-base font-semibold text-white">manifest.json</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyManifest()" class="px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            Copy JSON
+                        </button>
+                        <button onclick="downloadManifest()" class="px-3.5 py-2 bg-mc-green hover:bg-mc-greenHover text-white text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Code Block -->
+                <div class="relative flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-4 overflow-auto">
+                    <pre id="manifest-output" class="font-mono text-xs sm:text-sm text-zinc-200 leading-relaxed whitespace-pre"></pre>
+                </div>
+            </section>
+
+            <!-- Bulk UUID Generator -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white">Bulk UUID Generator</h2>
+                        <p class="text-xs text-zinc-400">Need extra UUIDs for dependencies or subpacks?</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="bulk-count" min="1" max="50" value="4" class="w-16 bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-sm text-center text-zinc-100 focus:outline-none focus:border-mc-green">
+                        <button onclick="generateBulk()" class="px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-medium rounded-xl transition-colors cursor-pointer">
+                            Generate
+                        </button>
+                        <button onclick="copyBulk()" class="px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-medium rounded-xl transition-colors cursor-pointer">
+                            Copy All
+                        </button>
+                    </div>
+                </div>
+                <textarea id="bulk-output" rows="4" readonly class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 font-mono text-xs sm:text-sm text-zinc-300 focus:outline-none resize-y"></textarea>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-900 py-6 text-center text-xs text-zinc-500">
+        Uses cryptographically strong UUID v4 generation. Always make sure every pack and module has a unique UUID.
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * Generates a standard UUID v4 string.
+         * Uses crypto.randomUUID() if available, with a crypto.getRandomValues fallback.
+         */
+        function generateUUIDv4() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            // Fallback RFC4122 version 4 compliant generator
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = (crypto.getRandomValues(new Uint8Array(1))[0] & 15) >> (c === 'x' ? 0 : 0);
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        /**
+         * Parses a semantic version string (e.g. "1.21.0") into a 3-number array [1, 21, 0].
+         */
+        function parseVersion(versionStr, fallback = [1, 0, 0]) {
+            const parts = versionStr.split('.').map(n => parseInt(n.trim(), 10));
+            if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+                return [parts[0], parts[1], parts[2]];
+            }
+            return fallback;
+        }
+
+        /**
+         * Updates the live manifest.json preview based on current form values and UUIDs.
+         */
+        function updateManifestPreview() {
+            const name = document.getElementById('pack-name').value || 'My Custom Add-on';
+            const description = document.getElementById('pack-desc').value || '';
+            const packType = document.getElementById('pack-type').value;
+            const packVersion = parseVersion(document.getElementById('pack-version').value, [1, 0, 0]);
+            const minEngineVersion = parseVersion(document.getElementById('min-version').value, [1, 21, 0]);
+            const headerUUID = document.getElementById('header-uuid').value;
+            const moduleUUID = document.getElementById('module-uuid').value;
+
+            const moduleConfig = {
+                type: packType,
+                uuid: moduleUUID,
+                version: packVersion
+            };
+
+            // Add default entry point if user selects a script pack
+            if (packType === 'script') {
+                moduleConfig.language = 'javascript';
+                moduleConfig.entry = 'scripts/main.js';
+            }
+
+            const manifestObj = {
+                format_version: 2,
+                header: {
+                    name: name,
+                    description: description,
+                    uuid: headerUUID,
+                    version: packVersion,
+                    min_engine_version: minEngineVersion
+                },
+                modules: [moduleConfig]
+            };
+
+            document.getElementById('manifest-output').textContent = JSON.stringify(manifestObj, null, 2);
+        }
+
+        /**
+         * Regenerates either the 'header' or 'module' UUID and refreshes the manifest.
+         */
+        function regenerateSingle(target) {
+            if (target === 'header') {
+                document.getElementById('header-uuid').value = generateUUIDv4();
+            } else if (target === 'module') {
+                document.getElementById('module-uuid').value = generateUUIDv4();
+            }
+            updateManifestPreview();
+        }
+
+        /**
+         * Regenerates both Header and Module UUIDs at once.
+         */
+        function regenerateAll() {
+            document.getElementById('header-uuid').value = generateUUIDv4();
+            document.getElementById('module-uuid').value = generateUUIDv4();
+            updateManifestPreview();
+            showToast('Generated new UUID pair!');
+        }
+
+        /**
+         * Generates a list of bulk UUIDs.
+         */
+        function generateBulk() {
+            const countInput = document.getElementById('bulk-count');
+            let count = parseInt(countInput.value, 10);
+            if (isNaN(count) || count < 1) count = 1;
+            if (count > 50) count = 50;
+            countInput.value = count;
+
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                list.push(generateUUIDv4());
+            }
+            document.getElementById('bulk-output').value = list.join('\n');
+        }
+
+        /**
+         * Copies text to clipboard using document.execCommand('copy') for maximum iframe compatibility.
+         */
+        function copyTextToClipboard(text, message) {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.focus();
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message || 'Copied to clipboard!');
+            } catch (err) {
+                showToast('Failed to copy text.');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function copyField(elementId, message) {
+            const value = document.getElementById(elementId).value;
+            copyTextToClipboard(value, message);
+        }
+
+        function copyManifest() {
+            const content = document.getElementById('manifest-output').textContent;
+            copyTextToClipboard(content, 'manifest.json copied!');
+        }
+
+        function copyBulk() {
+            const content = document.getElementById('bulk-output').value;
+            copyTextToClipboard(content, 'Bulk UUIDs copied!');
+        }
+
+        /**
+         * Triggers a download of the generated manifest.json file.
+         */
+        function downloadManifest() {
+            const content = document.getElementById('manifest-output').textContent;
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'manifest.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded manifest.json!');
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        // Event Listeners
+        document.getElementById('btn-generate-all').addEventListener('click', regenerateAll);
+        ['pack-type', 'pack-name', 'pack-desc', 'pack-version', 'min-version'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateManifestPreview);
+            document.getElementById(id).addEventListener('change', updateManifestPreview);
+        });
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('header-uuid').value = generateUUIDv4();
+            document.getElementById('module-uuid').value = generateUUIDv4();
+            updateManifestPreview();
+            generateBulk();
+        });
+    </script>
+</body>
+</html>
